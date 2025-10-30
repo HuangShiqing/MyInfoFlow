@@ -1,0 +1,3 @@
+[submodule "external/wxAPP_toutiaoNews"]
+	path = external/wxAPP_toutiaoNews
+	url = https://github.com/HuangShiqing/wxAPP_toutiaoNews.git
