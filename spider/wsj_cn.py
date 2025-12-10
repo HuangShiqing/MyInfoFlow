@@ -56,19 +56,22 @@ def spider_news(dates=[""]):
             print(f"\n\n正在爬取网页:{url}")
 
             # 载入更多按钮
-            while True:
-                button_element = driver.find_element(By.XPATH,
-                                                    "//button[contains(@type, 'button') \
-                                                        and (contains(@class, 'css-1itlegt') \
-                                                            or contains(@class, 'css-1kc35jy'))]")
-                if not button_element:
-                    break
-                disabled_attr = button_element.get_attribute("disabled")
-                if disabled_attr is not None:
-                    break
-                actions = ActionChains(driver)  # 实例化一个action对象
-                actions.click(button_element).perform()
-                time.sleep(1)
+            try:
+                while True:
+                    button_element = driver.find_element(By.XPATH,
+                                                        "//button[contains(@type, 'button') \
+                                                            and (contains(@class, 'css-1itlegt') \
+                                                                or contains(@class, 'css-1kc35jy'))]")
+                    if not button_element:
+                        break
+                    disabled_attr = button_element.get_attribute("disabled")
+                    if disabled_attr is not None:
+                        break
+                    actions = ActionChains(driver)  # 实例化一个action对象
+                    actions.click(button_element).perform()
+                    time.sleep(1)
+            except Exception as e:
+                print(f"\033[31m点击载入更多按钮失败: {e}\033[0m")
 
             # 获取所有目标元素
             elements = driver.find_elements(By.XPATH, "//div[contains(@class, 'css-bdm6mo')]")
@@ -109,11 +112,11 @@ def spider_news(dates=[""]):
                     thumb_short_title_result = text_content
                     print(f"缩略短标题: {thumb_short_title_result}")
                 except Exception as e:
-                    print(f"获取缩略短标题失败: {e}")
+                    print(f"\033[31m获取缩略短标题失败: {e}\033[0m")
                     continue
                 # 检查重复
                 if mysql_manager.get_exist("thumb_short_title", thumb_short_title_result):
-                    print(f"跳过抓取, 数据库中已经有: {thumb_short_title_result}")
+                    print(f"跳过抓取, 数据库中已经有")
                     continue
 
                 # 缩略长标题
@@ -124,7 +127,7 @@ def spider_news(dates=[""]):
                     thumb_long_title_result = text_content
                     print(f"缩略长标题: {thumb_long_title_result}")
                 except Exception as e:
-                    print(f"获取缩略长标题失败: {e}")
+                    print(f"\033[31m获取缩略长标题失败: {e}\033[0m")
                     continue
 
                 # 缩略图地址
@@ -135,7 +138,7 @@ def spider_news(dates=[""]):
                     thumb_jpg_result = img_src
                     print(f"缩略图: {thumb_jpg_result}")
                 except Exception as e:
-                    print(f"获取缩略图失败: {e}")
+                    print(f"\033[31m获取缩略图失败: {e}\033[0m")
                     continue
 
                 # 点击新标签
@@ -161,12 +164,11 @@ def spider_news(dates=[""]):
                         driver.switch_to.window(new_window)
                         # 等待新页面加载
                         time.sleep(3)
-                        print("已切换到新标签页")
 
                         click_ok = True
                         break
                     except Exception as e:
-                        print(f"点击元素或处理新标签页时出错: {e}")
+                        print(f"\033[31m点击新闻元素失败: {e}\033[0m")
                         continue
                 if not click_ok:
                     continue
@@ -178,7 +180,7 @@ def spider_news(dates=[""]):
                     )
                     print(f"url: {url_result}")
                 except Exception as e:
-                    print(f"获取url地址失败: {e}")
+                    print(f"\033[31m获取url地址失败: {e}\033[0m")
                     continue
 
                 # short_title地址
@@ -188,7 +190,7 @@ def spider_news(dates=[""]):
                     short_title_result = text_content
                     print(f"短标题: {short_title_result}")
                 except Exception as e:
-                    print(f"获取短标题失败: {e}")
+                    print(f"\033[31m获取短标题失败: {e}\033[0m")
                     continue
 
                 # long_title地址
@@ -198,7 +200,7 @@ def spider_news(dates=[""]):
                     long_title_result = text_content
                     print(f"长标题: {long_title_result}")
                 except Exception as e:
-                    print(f"获取长标题失败: {e}")
+                    print(f"\033[31m获取长标题失败: {e}\033[0m")
                     continue
 
                 # 新闻类别
@@ -213,7 +215,7 @@ def spider_news(dates=[""]):
                     category_processed_result = get_category(category_result)
                     print(f"新闻类别处理: {category_processed_result}")
                 except Exception as e:
-                    print(f"获取新闻类别失败: {e}")
+                    print(f"\033[31m获取新闻类别失败: {e}\033[0m")
                     continue
 
                 # 时间
@@ -224,7 +226,7 @@ def spider_news(dates=[""]):
                     publish_time_result = get_publish_time(text_content)
                     print(f"发布时间文本: {publish_time_result}")
                 except Exception as e:
-                    print(f"获取发布时间文本失败: {e}")
+                    print(f"\033[31m获取发布时间文本失败: {e}\033[0m")
                     continue
                 crawl_time_result = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -253,7 +255,7 @@ def spider_news(dates=[""]):
                             content_content = content_element.text
                         content_result += (tag_name+content_content+'\n')
                 except Exception as e:
-                    print(f"获取主要内容失败: {e}")
+                    print(f"\033[31m获取主要内容失败: {e}\033[0m")
                     continue
 
                 # lead图地址和描述
@@ -272,7 +274,7 @@ def spider_news(dates=[""]):
                         content_result = content_result.split("\n", 1)[1]
                     print(f"lead图描述: {lead_jpg_desc_result}")
                 except Exception as e:
-                    print(f"获取lead图和描述失败: {e}")
+                    print(f"\033[31m获取lead图和描述失败: {e}\033[0m")
                     continue
 
                 # 写入mysql
@@ -283,7 +285,7 @@ def spider_news(dates=[""]):
                     category_processed_result[0] == "" or \
                     publish_time_result == "" or \
                     content_result == "":
-                        print(f"待写入数据有缺失")
+                        print(f"\033[31m待写入数据检查失败\033[0m")
                         continue
 
                     mysql_data = [{"url": url_result,
@@ -304,10 +306,10 @@ def spider_news(dates=[""]):
                                     "source": "华尔街日报中文"}]
                     mysql_manager.write_mysql(mysql_data)
                 except Exception as e:
-                    print(f"写入mysql出错: {e}")
+                    print(f"\033[31m写入mysql失败: {e}\033[0m")
                     continue
     except Exception as e:
-        print(f"发生未知错误: {e}")
+        print(f"\033[31m发生未知失败: {e}\033[0m")
     finally:
         # 关闭浏览器
         driver.quit()
